@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School Toolbox</title>
+<meta name="description" content="School Toolbox: Pomodoro, QR-генератор, конвертер изображений и калькулятор для учёбы">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem('stb:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/tools.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <a class="logo" href="#home"><img src="assets/icons/favicon.svg" alt="">School Toolbox</a>
+  <nav id="nav" aria-label="Инструменты">
+    <a href="#home" data-view="home" aria-label="Главная"><i>⌂</i><span>Главная</span></a>
+    <a href="#pomodoro" data-view="pomodoro" aria-label="Pomodoro Timer"><i>◔</i><span>Pomodoro Timer</span></a>
+    <a href="#qr" data-view="qr" aria-label="QR Generator"><i>▦</i><span>QR Generator</span></a>
+    <a href="#converter" data-view="converter" aria-label="File Converter"><i>⇄</i><span>File Converter</span></a>
+    <a href="#calculator" data-view="calculator" aria-label="Smart Calculator"><i>∑</i><span>Smart Calculator</span></a>
+    <a href="#settings" data-view="settings" aria-label="Настройки"><i>⚙</i><span>Настройки</span></a>
+  </nav>
+</aside>
+<button class="btn theme-btn" id="themeBtn" aria-label="Сменить тему"></button>
+<main class="main">
+
+<section class="view" id="home">
+  <div class="view-head"><h1>School Toolbox</h1><p>Четыре инструмента для учёбы в одном месте. Всё работает в вашем браузере: без регистрации, серверов и отправки файлов в интернет.</p></div>
+  <div class="grid">
+    <a class="card" href="#pomodoro"><div class="ico">◔</div><h3>Pomodoro Timer</h3><p>Работайте короткими подходами и вовремя отдыхайте.</p><ul><li>25, 5 и 15 минут, время можно менять</li><li>Круговой индикатор и звуковой сигнал</li><li>Счётчик сессий за сегодня</li></ul></a>
+    <a class="card" href="#qr"><div class="ico">▦</div><h3>QR Generator</h3><p>Превратите ссылку или текст в QR-код.</p><ul><li>Размер, цвет кода и фона</li><li>Скачивание в PNG</li></ul></a>
+    <a class="card" href="#converter"><div class="ico">⇄</div><h3>File Converter</h3><p>Конвертируйте изображения между PNG, JPG и WEBP.</p><ul><li>Перетаскивание файлов</li><li>Размер до и после</li><li>Обработка на вашем устройстве</li></ul></a>
+    <a class="card" href="#calculator"><div class="ico">∑</div><h3>Smart Calculator</h3><p>Инженерный калькулятор без eval().</p><ul><li>Скобки, степени, корни, проценты</li><li>sin, cos, tan, ln, log</li><li>История и ввод с клавиатуры</li></ul></a>
+  </div>
+</section>
+
+<section class="view" id="pomodoro">
+  <div class="view-head"><h2>Pomodoro Timer</h2><p>Выберите режим и нажмите «Старт». Таймер считает время по часам, поэтому не сбивается при смене вкладки.</p></div>
+  <div class="two">
+    <div class="card">
+      <div class="tabs" id="pomoTabs"><button data-mode="work">Работа</button><button data-mode="short">Короткий перерыв</button><button data-mode="long">Длинный перерыв</button></div>
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><circle class="bg" cx="100" cy="100" r="90"/><circle class="fg" id="pomoRing" cx="100" cy="100" r="90"/></svg>
+        <div class="time"><span id="pomoTime">25:00</span><small id="pomoLabel"></small></div>
+      </div>
+      <div class="row center"><button class="btn primary" id="pomoStart">Старт</button><button class="btn" id="pomoReset">Сбросить</button></div>
+      <p class="msg ok center" id="pomoMsg" role="status"></p>
+    </div>
+    <div class="card">
+      <h3>Рабочих сессий сегодня</h3><div class="big" id="pomoCount">0</div>
+      <h3>Длительность, минут</h3>
+      <div class="field"><label for="cfgWork">Работа</label><input type="number" id="cfgWork" min="1" max="180"></div>
+      <div class="field"><label for="cfgShort">Короткий перерыв</label><input type="number" id="cfgShort" min="1" max="60"></div>
+      <div class="field"><label for="cfgLong">Длинный перерыв</label><input type="number" id="cfgLong" min="1" max="90"></div>
+      <p>После каждой четвёртой рабочей сессии таймер предложит длинный перерыв.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="qr">
+  <div class="view-head"><h2>QR Generator</h2><p>Код создаётся прямо в браузере. Для ссылки начните адрес с https://.</p></div>
+  <div class="two">
+    <div class="card">
+      <div class="field"><label for="qrText">Текст или ссылка</label><textarea id="qrText" rows="4" placeholder="https://example.com"></textarea></div>
+      <div class="row">
+        <div class="field grow"><label for="qrSize">Размер</label><select id="qrSize"><option value="200">200 px</option><option value="300">300 px</option><option value="400">400 px</option><option value="512">512 px</option></select></div>
+        <div class="field"><label for="qrFg">Цвет кода</label><input type="color" id="qrFg" value="#000000"></div>
+        <div class="field"><label for="qrBg">Фон</label><input type="color" id="qrBg" value="#ffffff"></div>
+      </div>
+      <div class="row"><button class="btn primary" id="qrMake">Создать код</button><button class="btn" id="qrClear">Очистить</button></div>
+      <p class="msg" id="qrMsg" role="alert"></p>
+    </div>
+    <div class="card center">
+      <canvas id="qrCanvas" hidden></canvas>
+      <p id="qrHint">Введите текст, и здесь появится QR-код.</p>
+      <button class="btn primary" id="qrDownload" disabled>Скачать PNG</button>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="converter">
+  <div class="view-head"><h2>File Converter</h2><p>Конвертация PNG, JPG и WEBP выполняется на вашем устройстве, файлы никуда не отправляются.</p></div>
+  <div class="card">
+    <label class="drop" id="fcDrop"><input type="file" id="fcFile" accept="image/png,image/jpeg,image/webp" hidden><strong>Перетащите изображение сюда</strong><span>или нажмите, чтобы выбрать файл: PNG, JPG, WEBP</span></label>
+    <p class="msg" id="fcMsg" role="alert"></p>
+    <div class="two" id="fcWork" hidden>
+      <div><img id="fcPreview" class="fc-img" alt="Предпросмотр изображения"><p id="fcInfo"></p></div>
+      <div>
+        <div class="field"><label for="fcFormat">Выходной формат</label><select id="fcFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WEBP</option></select></div>
+        <div class="field" id="fcQ"><label for="fcQuality">Качество: <b id="fcQVal">90</b>%</label><input type="range" id="fcQuality" min="40" max="100" value="90"></div>
+        <div class="row"><button class="btn primary" id="fcConvert">Конвертировать</button><a class="btn" id="fcDownload" hidden>Скачать</a></div>
+        <p id="fcResult"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="calculator">
+  <div class="view-head"><h2>Smart Calculator</h2><p>Работает и с клавиатуры: цифры, + − * / ^ ( ) %, Enter, Backspace, Esc.</p></div>
+  <div class="two">
+    <div class="card">
+      <div class="calc-screen"><div class="calc-expr" id="calcExpr"></div><div class="calc-res" id="calcRes">0</div><div class="msg" id="calcErr" role="alert"></div></div>
+      <div class="row between"><button class="btn" id="calcMode"></button><small id="calcModeNote"></small></div>
+      <div class="calc-grid" id="calcKeys"></div>
+    </div>
+    <div class="card">
+      <div class="row between"><h3>История</h3><button class="btn" id="calcHistClear">Очистить</button></div>
+      <ul class="hist" id="calcHist"></ul>
+      <p id="calcHistEmpty">Здесь появятся последние вычисления. Нажмите на запись, чтобы вернуться к ней.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="settings">
+  <div class="view-head"><h2>Настройки</h2><p>Всё хранится только в вашем браузере (LocalStorage).</p></div>
+  <div class="card narrow">
+    <div class="field"><label for="themeSelect">Тема оформления</label><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div>
+    <div class="field"><label class="check"><input type="checkbox" id="soundToggle"> Звуковой сигнал таймера</label></div>
+    <div class="row"><button class="btn" id="soundTest">Проверить звук</button><button class="btn danger" id="resetData">Сбросить все данные</button></div>
+  </div>
+</section>
+
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/navigation.js"></script>
+<script src="assets/js/pomodoro.js"></script>
+<script src="assets/js/qr-generator.js"></script>
+<script src="assets/js/file-converter.js"></script>
+<script src="assets/js/calculator.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
