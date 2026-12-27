@@ -3,136 +3,646 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>School Toolbox</title>
-<meta name="description" content="School Toolbox: Pomodoro, QR-генератор, конвертер изображений и калькулятор для учёбы">
+<title>Study Hub · School Toolbox</title>
+<meta name="description" content="School Toolbox — Student OS для школьника: домашние задания, умные заметки, карточки, подготовка к экзаменам, Pomodoro, QR-генератор, конвертер изображений и калькулятор. Всё работает в браузере.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a0b0f" id="metaThemeColor">
 <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-<script>(function(){try{var t=JSON.parse(localStorage.getItem('stb:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{var t=JSON.parse(localStorage.getItem('stb:theme'));if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;var m=document.getElementById('metaThemeColor');if(m)m.setAttribute('content',t==='light'?'#f6f7fb':'#0a0b0f')}}catch(e){}})()</script>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/layout.css">
 <link rel="stylesheet" href="assets/css/components.css">
 <link rel="stylesheet" href="assets/css/tools.css">
+<link rel="stylesheet" href="assets/css/study.css">
 </head>
 <body>
-<div class="app">
-<aside class="sidebar">
-  <a class="logo" href="#home"><img src="assets/icons/favicon.svg" alt="">School Toolbox</a>
-  <nav id="nav" aria-label="Инструменты">
-    <a href="#home" data-view="home" aria-label="Главная"><i>⌂</i><span>Главная</span></a>
-    <a href="#pomodoro" data-view="pomodoro" aria-label="Pomodoro Timer"><i>◔</i><span>Pomodoro Timer</span></a>
-    <a href="#qr" data-view="qr" aria-label="QR Generator"><i>▦</i><span>QR Generator</span></a>
-    <a href="#converter" data-view="converter" aria-label="File Converter"><i>⇄</i><span>File Converter</span></a>
-    <a href="#calculator" data-view="calculator" aria-label="Smart Calculator"><i>∑</i><span>Smart Calculator</span></a>
-    <a href="#settings" data-view="settings" aria-label="Настройки"><i>⚙</i><span>Настройки</span></a>
-  </nav>
-</aside>
-<button class="btn theme-btn" id="themeBtn" aria-label="Сменить тему"></button>
-<main class="main">
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 2.6 2.6L16.5 9"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="2.6"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></symbol>
+  <symbol id="i-exams" viewBox="0 0 24 24"><path d="m2.5 9 9.5-5 9.5 5-9.5 5z"/><path d="M6.5 11.4V16c3.2 2.3 7.8 2.3 11 0v-4.6"/><path d="M21.5 9v5.5"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6M12 2v3"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v6M14 20h3"/></symbol>
+  <symbol id="i-converter" viewBox="0 0 24 24"><path d="M4 7h14M14 3l4 4-4 4M20 17H6M10 13l-4 4 4 4"/></symbol>
+  <symbol id="i-calculator" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 4v4M15 10v4M7 16v4" stroke-width="3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4c4-2 7 2 11 0v9c-4 2-7-2-11 0"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-4-7 0 2-1 3-2 4 0-4-2-7-4-9 0 4-3 6-3 11 0 4 2 8 6 8Z"/><path d="M12 18c1.7 0 3-1.3 3-3 0-1.2-.7-2-1.5-2.6 0 .8-.5 1.3-.9 1.6-.2-1.4-.9-2.4-1.6-3-.1 1.5-2 2.6-2 4.5 0 1.5 1.3 2.5 3 2.5Z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4.5A12 12 0 0 1 12 7a12 12 0 0 1 10-2.5v14A12 12 0 0 0 12 21a12 12 0 0 0-10-2.5z"/><path d="M12 7v14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 16h6"/></symbol>
+  <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z"/></symbol>
+  <symbol id="i-italic" viewBox="0 0 24 24"><path d="M19 4h-9M14 20H5M15 4 9 20"/></symbol>
+  <symbol id="i-heading" viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9 11H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5c0 3-1 5-3 6M20 11h-4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5c0 3-1 5-3 6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M14 5l-4 14"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
 
-<section class="view" id="home">
-  <div class="view-head"><h1>School Toolbox</h1><p>Четыре инструмента для учёбы в одном месте. Всё работает в вашем браузере: без регистрации, серверов и отправки файлов в интернет.</p></div>
-  <div class="grid">
-    <a class="card" href="#pomodoro"><div class="ico">◔</div><h3>Pomodoro Timer</h3><p>Работайте короткими подходами и вовремя отдыхайте.</p><ul><li>25, 5 и 15 минут, время можно менять</li><li>Круговой индикатор и звуковой сигнал</li><li>Счётчик сессий за сегодня</li></ul></a>
-    <a class="card" href="#qr"><div class="ico">▦</div><h3>QR Generator</h3><p>Превратите ссылку или текст в QR-код.</p><ul><li>Размер, цвет кода и фона</li><li>Скачивание в PNG</li></ul></a>
-    <a class="card" href="#converter"><div class="ico">⇄</div><h3>File Converter</h3><p>Конвертируйте изображения между PNG, JPG и WEBP.</p><ul><li>Перетаскивание файлов</li><li>Размер до и после</li><li>Обработка на вашем устройстве</li></ul></a>
-    <a class="card" href="#calculator"><div class="ico">∑</div><h3>Smart Calculator</h3><p>Инженерный калькулятор без eval().</p><ul><li>Скобки, степени, корни, проценты</li><li>sin, cos, tan, ln, log</li><li>История и ввод с клавиатуры</li></ul></a>
-  </div>
-</section>
+<button type="button" class="skip-link" id="skipLink">Перейти к содержимому</button>
 
-<section class="view" id="pomodoro">
-  <div class="view-head"><h2>Pomodoro Timer</h2><p>Выберите режим и нажмите «Старт». Таймер считает время по часам, поэтому не сбивается при смене вкладки.</p></div>
-  <div class="two">
-    <div class="card">
-      <div class="tabs" id="pomoTabs"><button data-mode="work">Работа</button><button data-mode="short">Короткий перерыв</button><button data-mode="long">Длинный перерыв</button></div>
-      <div class="ring">
-        <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><circle class="bg" cx="100" cy="100" r="90"/><circle class="fg" id="pomoRing" cx="100" cy="100" r="90"/></svg>
-        <div class="time"><span id="pomoTime">25:00</span><small id="pomoLabel"></small></div>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Боковая панель">
+    <a class="brand" href="#dashboard" aria-label="School Toolbox — Study Hub">
+      <img src="assets/icons/favicon.svg" alt="" width="36" height="36">
+      <span class="brand-copy"><strong>School Toolbox</strong><span>Student OS</span></span>
+    </a>
+
+    <div class="nav-scroll">
+      <nav id="nav" aria-label="Разделы приложения">
+        <div class="nav-label">Study Hub</div>
+        <a class="nav-link" href="#dashboard" data-view="dashboard"><span class="nav-ico"><svg class="icon"><use href="#i-dashboard"></use></svg></span><span>Обзор</span></a>
+        <a class="nav-link" href="#tasks" data-view="tasks"><span class="nav-ico"><svg class="icon"><use href="#i-tasks"></use></svg></span><span>Задания</span></a>
+        <a class="nav-link" href="#notes" data-view="notes"><span class="nav-ico"><svg class="icon"><use href="#i-notes"></use></svg></span><span>Заметки</span></a>
+        <a class="nav-link" href="#flashcards" data-view="flashcards"><span class="nav-ico"><svg class="icon"><use href="#i-cards"></use></svg></span><span>Карточки</span></a>
+        <a class="nav-link" href="#exams" data-view="exams"><span class="nav-ico"><svg class="icon"><use href="#i-exams"></use></svg></span><span>Экзамены</span></a>
+
+        <div class="nav-label">Инструменты</div>
+        <a class="nav-link" href="#pomodoro" data-view="pomodoro"><span class="nav-ico"><svg class="icon"><use href="#i-timer"></use></svg></span><span>Pomodoro</span></a>
+        <a class="nav-link" href="#qr" data-view="qr"><span class="nav-ico"><svg class="icon"><use href="#i-qr"></use></svg></span><span>QR-генератор</span></a>
+        <a class="nav-link" href="#converter" data-view="converter"><span class="nav-ico"><svg class="icon"><use href="#i-converter"></use></svg></span><span>Конвертер</span></a>
+        <a class="nav-link" href="#calculator" data-view="calculator"><span class="nav-ico"><svg class="icon"><use href="#i-calculator"></use></svg></span><span>Калькулятор</span></a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <a class="nav-link" href="#settings" data-view="settings"><span class="nav-ico"><svg class="icon"><use href="#i-settings"></use></svg></span><span>Настройки</span></a>
+      <div class="sidebar-note">
+        <svg class="icon"><use href="#i-shield"></use></svg>
+        <div><strong>Только на вашем устройстве</strong><span>Без регистрации, серверов и рекламы</span></div>
       </div>
-      <div class="row center"><button class="btn primary" id="pomoStart">Старт</button><button class="btn" id="pomoReset">Сбросить</button></div>
-      <p class="msg ok center" id="pomoMsg" role="status"></p>
     </div>
-    <div class="card">
-      <h3>Рабочих сессий сегодня</h3><div class="big" id="pomoCount">0</div>
-      <h3>Длительность, минут</h3>
-      <div class="field"><label for="cfgWork">Работа</label><input type="number" id="cfgWork" min="1" max="180"></div>
-      <div class="field"><label for="cfgShort">Короткий перерыв</label><input type="number" id="cfgShort" min="1" max="60"></div>
-      <div class="field"><label for="cfgLong">Длинный перерыв</label><input type="number" id="cfgLong" min="1" max="90"></div>
-      <p>После каждой четвёртой рабочей сессии таймер предложит длинный перерыв.</p>
-    </div>
-  </div>
-</section>
+  </aside>
 
-<section class="view" id="qr">
-  <div class="view-head"><h2>QR Generator</h2><p>Код создаётся прямо в браузере. Для ссылки начните адрес с https://.</p></div>
-  <div class="two">
-    <div class="card">
-      <div class="field"><label for="qrText">Текст или ссылка</label><textarea id="qrText" rows="4" placeholder="https://example.com"></textarea></div>
-      <div class="row">
-        <div class="field grow"><label for="qrSize">Размер</label><select id="qrSize"><option value="200">200 px</option><option value="300">300 px</option><option value="400">400 px</option><option value="512">512 px</option></select></div>
-        <div class="field"><label for="qrFg">Цвет кода</label><input type="color" id="qrFg" value="#000000"></div>
-        <div class="field"><label for="qrBg">Фон</label><input type="color" id="qrBg" value="#ffffff"></div>
+  <button type="button" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Закрыть меню" tabindex="-1"></button>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn topbar-menu" id="menuBtn" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false">
+          <svg class="icon"><use href="#i-menu"></use></svg>
+        </button>
+        <a class="mobile-brand" href="#dashboard" aria-label="School Toolbox — Study Hub">
+          <img src="assets/icons/favicon.svg" alt="" width="28" height="28">
+          <span>School Toolbox</span>
+        </a>
+        <div class="breadcrumbs" aria-label="Текущий раздел">
+          <span id="topbarSection">Study Hub</span>
+          <svg class="icon icon-sm"><use href="#i-chevron-right"></use></svg>
+          <strong id="topbarPage">Обзор</strong>
+        </div>
       </div>
-      <div class="row"><button class="btn primary" id="qrMake">Создать код</button><button class="btn" id="qrClear">Очистить</button></div>
-      <p class="msg" id="qrMsg" role="alert"></p>
-    </div>
-    <div class="card center">
-      <canvas id="qrCanvas" hidden></canvas>
-      <p id="qrHint">Введите текст, и здесь появится QR-код.</p>
-      <button class="btn primary" id="qrDownload" disabled>Скачать PNG</button>
-    </div>
-  </div>
-</section>
-
-<section class="view" id="converter">
-  <div class="view-head"><h2>File Converter</h2><p>Конвертация PNG, JPG и WEBP выполняется на вашем устройстве, файлы никуда не отправляются.</p></div>
-  <div class="card">
-    <label class="drop" id="fcDrop"><input type="file" id="fcFile" accept="image/png,image/jpeg,image/webp" hidden><strong>Перетащите изображение сюда</strong><span>или нажмите, чтобы выбрать файл: PNG, JPG, WEBP</span></label>
-    <p class="msg" id="fcMsg" role="alert"></p>
-    <div class="two" id="fcWork" hidden>
-      <div><img id="fcPreview" class="fc-img" alt="Предпросмотр изображения"><p id="fcInfo"></p></div>
-      <div>
-        <div class="field"><label for="fcFormat">Выходной формат</label><select id="fcFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WEBP</option></select></div>
-        <div class="field" id="fcQ"><label for="fcQuality">Качество: <b id="fcQVal">90</b>%</label><input type="range" id="fcQuality" min="40" max="100" value="90"></div>
-        <div class="row"><button class="btn primary" id="fcConvert">Конвертировать</button><a class="btn" id="fcDownload" hidden>Скачать</a></div>
-        <p id="fcResult"></p>
+      <div class="topbar-actions">
+        <button type="button" class="search-trigger" id="searchBtn" aria-label="Открыть глобальный поиск">
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <span class="search-trigger-text">Найти или перейти…</span>
+          <kbd class="search-trigger-kbd" id="searchShortcut">Ctrl K</kbd>
+        </button>
+        <div class="notify-wrap">
+          <button type="button" class="icon-btn" id="notifyBtn" aria-label="Уведомления" aria-controls="notifyPanel" aria-expanded="false">
+            <svg class="icon"><use href="#i-bell"></use></svg>
+            <span class="notify-badge" id="notifyBadge" hidden>0</span>
+          </button>
+          <div class="notify-panel" id="notifyPanel" hidden>
+            <div class="notify-head">
+              <div><strong>Уведомления</strong><span>Дедлайны, экзамены и повторения</span></div>
+              <button type="button" class="icon-btn" id="notifyClose" aria-label="Закрыть уведомления"><svg class="icon"><use href="#i-x"></use></svg></button>
+            </div>
+            <div class="notify-list" id="notifyList"></div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Переключить тему" title="Переключить тему">
+          <svg class="icon"><use id="themeIcon" href="#i-moon"></use></svg>
+        </button>
+        <a class="profile-avatar" id="profileLink" href="#settings" aria-label="Профиль и настройки"><span id="profileInitial">У</span></a>
       </div>
-    </div>
-  </div>
-</section>
+    </header>
 
-<section class="view" id="calculator">
-  <div class="view-head"><h2>Smart Calculator</h2><p>Работает и с клавиатуры: цифры, + − * / ^ ( ) %, Enter, Backspace, Esc.</p></div>
-  <div class="two">
-    <div class="card">
-      <div class="calc-screen"><div class="calc-expr" id="calcExpr"></div><div class="calc-res" id="calcRes">0</div><div class="msg" id="calcErr" role="alert"></div></div>
-      <div class="row between"><button class="btn" id="calcMode"></button><small id="calcModeNote"></small></div>
-      <div class="calc-grid" id="calcKeys"></div>
-    </div>
-    <div class="card">
-      <div class="row between"><h3>История</h3><button class="btn" id="calcHistClear">Очистить</button></div>
-      <ul class="hist" id="calcHist"></ul>
-      <p id="calcHistEmpty">Здесь появятся последние вычисления. Нажмите на запись, чтобы вернуться к ней.</p>
-    </div>
-  </div>
-</section>
+    <main class="main" id="main" tabindex="-1">
+      <!-- ================= Study Hub: Dashboard ================= -->
+      <section class="view" id="dashboard" data-view="dashboard" aria-hidden="false">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="eyebrow" id="dashDate">Сегодня</div>
+            <h1 id="dashGreeting">Добрый день!</h1>
+            <p class="hero-text" id="dashSummary">Собираю ваш учебный день…</p>
+            <div class="hero-actions">
+              <button type="button" class="btn primary" data-dashboard-action="new-task"><svg class="icon"><use href="#i-plus"></use></svg>Добавить задание</button>
+              <button type="button" class="btn ghost" data-dashboard-action="new-note"><svg class="icon"><use href="#i-notes"></use></svg>Новая заметка</button>
+            </div>
+          </div>
+          <div class="hero-progress">
+            <div class="hero-ring">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="hero-ring-track" cx="50" cy="50" r="42"></circle>
+                <circle class="hero-ring-fill" id="dashHeroRing" cx="50" cy="50" r="42"></circle>
+              </svg>
+              <div class="hero-ring-value"><strong id="dashHeroRingValue">0%</strong><span>на сегодня</span></div>
+            </div>
+            <div class="hero-progress-copy">
+              <span>Заданий на сегодня</span>
+              <strong id="dashHeroRingCount">0 из 0</strong>
+              <small id="dashHeroRingNote">План появится, когда вы добавите задания</small>
+            </div>
+          </div>
+        </div>
 
-<section class="view" id="settings">
-  <div class="view-head"><h2>Настройки</h2><p>Всё хранится только в вашем браузере (LocalStorage).</p></div>
-  <div class="card narrow">
-    <div class="field"><label for="themeSelect">Тема оформления</label><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div>
-    <div class="field"><label class="check"><input type="checkbox" id="soundToggle"> Звуковой сигнал таймера</label></div>
-    <div class="row"><button class="btn" id="soundTest">Проверить звук</button><button class="btn danger" id="resetData">Сбросить все данные</button></div>
-  </div>
-</section>
+        <div class="stat-grid" id="dashStats"></div>
 
-</main>
+        <div class="dash-layout">
+          <div class="dash-column">
+            <section class="card panel-card" id="dashTodayPanel" aria-label="Задания на сегодня"></section>
+            <section class="card panel-card" id="dashDeadlinesPanel" aria-label="Ближайшие дедлайны"></section>
+            <section class="card panel-card" id="dashProgressPanel" aria-label="Прогресс учёбы"></section>
+          </div>
+          <div class="dash-column">
+            <section class="card panel-card" id="dashExamsPanel" aria-label="Активные экзамены"></section>
+            <section class="card panel-card" id="dashPomodoroPanel" aria-label="Быстрый запуск Pomodoro"></section>
+            <section class="card panel-card" id="dashNotesPanel" aria-label="Последние заметки"></section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Study Hub: Tasks ================= -->
+      <section class="view" id="tasks" data-view="tasks" aria-hidden="true">
+        <div class="view-head">
+          <div class="view-title">
+            <span class="eyebrow">Study Hub</span>
+            <h1>Домашние задания</h1>
+            <p>Планируйте сроки, расставляйте приоритеты и держите под контролем всё, что нужно сдать.</p>
+          </div>
+          <div class="view-actions">
+            <button type="button" class="btn primary" id="taskNewBtn"><svg class="icon"><use href="#i-plus"></use></svg>Новое задание</button>
+          </div>
+        </div>
+
+        <div class="card task-overview" id="taskOverview"></div>
+
+        <div class="card list-toolbar" aria-label="Фильтры заданий">
+          <div class="search-field toolbar-search">
+            <svg class="icon"><use href="#i-search"></use></svg>
+            <label class="sr-only" for="taskSearch">Поиск по заданиям</label>
+            <input type="search" id="taskSearch" placeholder="Поиск по названию и описанию" autocomplete="off">
+          </div>
+          <div class="toolbar-filters">
+            <label class="sr-only" for="taskSubjectFilter">Предмет</label>
+            <select id="taskSubjectFilter"></select>
+            <label class="sr-only" for="taskStatusFilter">Статус</label>
+            <select id="taskStatusFilter">
+              <option value="active">Активные</option>
+              <option value="todo">Ожидают выполнения</option>
+              <option value="doing">Выполняются</option>
+              <option value="done">Выполнены</option>
+              <option value="all">Все статусы</option>
+            </select>
+            <label class="sr-only" for="taskSort">Сортировка</label>
+            <select id="taskSort">
+              <option value="due-asc">Дедлайн: ближайшие</option>
+              <option value="due-desc">Дедлайн: поздние</option>
+              <option value="priority">По приоритету</option>
+              <option value="created">Сначала новые</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+      </section>
+
+      <!-- ================= Study Hub: Notes ================= -->
+      <section class="view" id="notes" data-view="notes" aria-hidden="true">
+        <div class="view-head">
+          <div class="view-title">
+            <span class="eyebrow">Study Hub</span>
+            <h1>Заметки</h1>
+            <p>Конспекты, правила и планы в Markdown. Всё сохраняется автоматически прямо в браузере.</p>
+          </div>
+          <div class="view-actions">
+            <button type="button" class="btn primary" id="noteNewBtn"><svg class="icon"><use href="#i-plus"></use></svg>Новая заметка</button>
+          </div>
+        </div>
+
+        <div class="notes-shell card" id="notesShell">
+          <aside class="notes-sidebar" aria-label="Список заметок">
+            <div class="notes-side-head">
+              <div class="search-field">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <label class="sr-only" for="noteSearch">Поиск по заметкам</label>
+                <input type="search" id="noteSearch" placeholder="Поиск по заметкам" autocomplete="off">
+              </div>
+              <div class="notes-filters">
+                <label class="sr-only" for="noteSubjectFilter">Предмет</label>
+                <select id="noteSubjectFilter"></select>
+                <label class="sr-only" for="noteCategoryFilter">Категория</label>
+                <select id="noteCategoryFilter"></select>
+              </div>
+            </div>
+            <div class="notes-count" id="notesCount"></div>
+            <div class="notes-list" id="noteList"></div>
+          </aside>
+          <section class="notes-editor-pane" id="noteEditorPane" aria-label="Редактор заметки"></section>
+        </div>
+      </section>
+
+      <!-- ================= Study Hub: Flashcards ================= -->
+      <section class="view" id="flashcards" data-view="flashcards" aria-hidden="true">
+        <div id="flashOverview">
+          <div class="view-head">
+            <div class="view-title">
+              <span class="eyebrow">Study Hub</span>
+              <h1>Карточки</h1>
+              <p>Учите вопросы и ответы с интервальным повторением: сложные карточки возвращаются чаще.</p>
+            </div>
+            <div class="view-actions">
+              <button type="button" class="btn primary" id="deckNewBtn"><svg class="icon"><use href="#i-plus"></use></svg>Новый набор</button>
+            </div>
+          </div>
+          <div class="flash-summary" id="flashSummary"></div>
+          <div class="deck-grid" id="deckGrid"></div>
+        </div>
+        <div id="flashStudy" hidden></div>
+      </section>
+
+      <!-- ================= Study Hub: Exams ================= -->
+      <section class="view" id="exams" data-view="exams" aria-hidden="true">
+        <div class="view-head">
+          <div class="view-title">
+            <span class="eyebrow">Study Hub</span>
+            <h1>Экзамены</h1>
+            <p>Следите за обратным отсчётом и отмечайте изученные темы — подготовка становится измеримой.</p>
+          </div>
+          <div class="view-actions">
+            <button type="button" class="btn primary" id="examNewBtn"><svg class="icon"><use href="#i-plus"></use></svg>Добавить экзамен</button>
+          </div>
+        </div>
+        <div class="exam-summary" id="examSummary"></div>
+        <div class="exam-list" id="examList"></div>
+      </section>
+
+      <!-- ================= Tools: Pomodoro ================= -->
+      <section class="view" id="pomodoro" data-view="pomodoro" aria-hidden="true">
+        <div class="view-head">
+          <div class="view-title">
+            <span class="eyebrow">Инструменты</span>
+            <h1>Pomodoro Timer</h1>
+            <p>Работайте короткими подходами и вовремя отдыхайте. Таймер считает время по часам, поэтому не сбивается в фоновой вкладке.</p>
+          </div>
+        </div>
+        <div class="tool-layout tool-layout--pomodoro">
+          <section class="card timer-card" aria-label="Таймер">
+            <div class="segmented tool-tabs" id="pomoTabs" role="group" aria-label="Режим таймера">
+              <button type="button" data-mode="work" class="active">Работа</button>
+              <button type="button" data-mode="short">Короткий перерыв</button>
+              <button type="button" data-mode="long">Длинный перерыв</button>
+            </div>
+            <div class="ring">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+                <circle class="ring-fg" id="pomoRing" cx="100" cy="100" r="90"></circle>
+              </svg>
+              <div class="time"><span id="pomoTime" role="timer" aria-live="off">25:00</span><small id="pomoLabel">Работа</small></div>
+            </div>
+            <div class="row center timer-actions">
+              <button type="button" class="btn primary btn-lg" id="pomoStart"><svg class="icon"><use href="#i-play"></use></svg><span>Старт</span></button>
+              <button type="button" class="btn" id="pomoReset"><svg class="icon"><use href="#i-rotate"></use></svg>Сбросить</button>
+            </div>
+            <p class="msg ok center" id="pomoMsg" role="status"></p>
+          </section>
+          <aside class="card side-card">
+            <div class="today-sessions">
+              <div>
+                <span class="eyebrow">Сегодня</span>
+                <div class="big" id="pomoCount">0</div>
+                <p>рабочих сессий</p>
+              </div>
+              <div class="today-icon"><svg class="icon"><use href="#i-timer"></use></svg></div>
+            </div>
+            <div class="divider"></div>
+            <h2>Длительность, минут</h2>
+            <div class="field"><label for="cfgWork">Работа</label><input type="number" id="cfgWork" min="1" max="180" inputmode="numeric"></div>
+            <div class="field"><label for="cfgShort">Короткий перерыв</label><input type="number" id="cfgShort" min="1" max="60" inputmode="numeric"></div>
+            <div class="field"><label for="cfgLong">Длинный перерыв</label><input type="number" id="cfgLong" min="1" max="90" inputmode="numeric"></div>
+            <p class="field-hint">После каждой четвёртой рабочей сессии таймер предложит длинный перерыв.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= Tools: QR ================= -->
+      <section class="view" id="qr" data-view="qr" aria-hidden="true">
+        <div class="view-head">
+          <div class="view-title">
+            <span class="eyebrow">Инструменты</span>
+            <h1>QR Generator</h1>
+            <p>Код создаётся прямо в браузере. Для ссылки начните адрес с https://, а результат можно скачать в PNG.</p>
+          </div>
+        </div>
+        <div class="tool-layout tool-layout--qr">
+          <section class="card" aria-label="Параметры QR-кода">
+            <div class="field">
+              <label for="qrText">Текст или ссылка</label>
+              <textarea id="qrText" rows="5" maxlength="2000" placeholder="https://example.com"></textarea>
+            </div>
+            <div class="row qr-options">
+              <div class="field grow">
+                <label for="qrSize">Размер</label>
+                <select id="qrSize">
+                  <option value="200">200 px</option>
+                  <option value="300">300 px</option>
+                  <option value="400">400 px</option>
+                  <option value="512">512 px</option>
+                </select>
+              </div>
+              <div class="field field--color"><label for="qrFg">Цвет кода</label><input type="color" id="qrFg" value="#000000"></div>
+              <div class="field field--color"><label for="qrBg">Фон</label><input type="color" id="qrBg" value="#ffffff"></div>
+            </div>
+            <div class="row qr-actions">
+              <button type="button" class="btn primary" id="qrMake"><svg class="icon"><use href="#i-qr"></use></svg>Создать код</button>
+              <button type="button" class="btn ghost" id="qrClear">Очистить</button>
+            </div>
+            <p class="msg" id="qrMsg" role="alert"></p>
+          </section>
+          <section class="card qr-result-card" aria-label="Готовый QR-код">
+            <div class="qr-stage">
+              <canvas id="qrCanvas" hidden></canvas>
+              <p id="qrHint" class="qr-placeholder">
+                <svg class="icon"><use href="#i-qr"></use></svg>
+                <span>Введите текст, и здесь появится QR-код.</span>
+              </p>
+            </div>
+            <button type="button" class="btn primary" id="qrDownload" disabled><svg class="icon"><use href="#i-download"></use></svg>Скачать PNG</button>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= Tools: File Converter ================= -->
+      <section class="view" id="converter" data-view="converter" aria-hidden="true">
+        <div class="view-head">
+          <div class="view-title">
+            <span class="eyebrow">Инструменты</span>
+            <h1>File Converter</h1>
+            <p>Конвертация PNG, JPG и WEBP выполняется на вашем устройстве — файлы никуда не отправляются.</p>
+          </div>
+        </div>
+        <div class="card converter-card">
+          <label class="drop" id="fcDrop">
+            <input class="sr-only" type="file" id="fcFile" accept="image/png,image/jpeg,image/webp">
+            <span class="drop-icon"><svg class="icon"><use href="#i-upload"></use></svg></span>
+            <strong>Перетащите изображение сюда</strong>
+            <span>или нажмите, чтобы выбрать файл: PNG, JPG, WEBP</span>
+          </label>
+          <p class="msg" id="fcMsg" role="alert"></p>
+          <div class="two converter-work" id="fcWork" hidden>
+            <div class="converter-preview">
+              <img id="fcPreview" class="fc-img" alt="Предпросмотр изображения">
+              <p id="fcInfo"></p>
+            </div>
+            <div class="converter-controls">
+              <div class="field">
+                <label for="fcFormat">Выходной формат</label>
+                <select id="fcFormat">
+                  <option value="image/png">PNG</option>
+                  <option value="image/jpeg">JPG</option>
+                  <option value="image/webp">WEBP</option>
+                </select>
+              </div>
+              <div class="field" id="fcQ">
+                <label for="fcQuality">Качество: <b id="fcQVal">90</b>%</label>
+                <input type="range" id="fcQuality" min="40" max="100" value="90">
+              </div>
+              <div class="row">
+                <button type="button" class="btn primary" id="fcConvert"><svg class="icon"><use href="#i-converter"></use></svg>Конвертировать</button>
+                <a class="btn" id="fcDownload" hidden><svg class="icon"><use href="#i-download"></use></svg>Скачать</a>
+              </div>
+              <p id="fcResult" class="converter-result"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Tools: Calculator ================= -->
+      <section class="view" id="calculator" data-view="calculator" aria-hidden="true">
+        <div class="view-head">
+          <div class="view-title">
+            <span class="eyebrow">Инструменты</span>
+            <h1>Smart Calculator</h1>
+            <p>Инженерный калькулятор с собственным парсером выражений без eval(). Работает с клавиатуры: цифры, операторы, Enter, Backspace, Esc.</p>
+          </div>
+        </div>
+        <div class="tool-layout tool-layout--calc">
+          <section class="card calculator-card" aria-label="Калькулятор">
+            <div class="calc-screen">
+              <div class="calc-expr" id="calcExpr"></div>
+              <div class="calc-res" id="calcRes">0</div>
+              <div class="msg" id="calcErr" role="alert"></div>
+            </div>
+            <div class="calc-mode-row">
+              <button type="button" class="btn small" id="calcMode"></button>
+              <small id="calcModeNote"></small>
+            </div>
+            <div class="calc-grid" id="calcKeys"></div>
+          </section>
+          <aside class="card side-card">
+            <div class="row between">
+              <h2>История</h2>
+              <button type="button" class="btn small ghost" id="calcHistClear">Очистить</button>
+            </div>
+            <ul class="hist" id="calcHist"></ul>
+            <p id="calcHistEmpty" class="field-hint">Здесь появятся последние вычисления. Нажмите на запись, чтобы вернуться к ней.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= Settings ================= -->
+      <section class="view" id="settings" data-view="settings" aria-hidden="true">
+        <div class="view-head">
+          <div class="view-title">
+            <span class="eyebrow">Система</span>
+            <h1>Настройки</h1>
+            <p>Оформление, предметы, резервные копии и горячие клавиши. Все данные хранятся только в вашем браузере.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <section class="card settings-card" aria-labelledby="settingsProfileTitle">
+            <div class="card-head">
+              <div>
+                <span class="card-kicker">Профиль</span>
+                <h2 id="settingsProfileTitle">Приветствие и звук</h2>
+              </div>
+            </div>
+            <div class="field">
+              <label for="profileName">Как вас зовут</label>
+              <input type="text" id="profileName" maxlength="40" autocomplete="given-name" placeholder="Например, Иван">
+              <p class="field-hint">Имя используется только в приветствии на главной и сохраняется автоматически.</p>
+            </div>
+            <div class="field">
+              <label for="themeSelect">Тема оформления</label>
+              <select id="themeSelect">
+                <option value="dark">Тёмная</option>
+                <option value="light">Светлая</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" id="soundToggle"> Звуковой сигнал таймера</label>
+            </div>
+            <button type="button" class="btn" id="soundTest"><svg class="icon"><use href="#i-bell"></use></svg>Проверить звук</button>
+          </section>
+
+          <section class="card settings-card" aria-labelledby="settingsDataTitle">
+            <div class="card-head">
+              <div>
+                <span class="card-kicker">Данные</span>
+                <h2 id="settingsDataTitle">Резервные копии</h2>
+              </div>
+            </div>
+            <p class="card-text">Задания, заметки, карточки, экзамены, настройки и история инструментов сохраняются в один JSON-файл прямо в браузере.</p>
+            <div class="backup-actions">
+              <button type="button" class="btn primary" id="exportData"><svg class="icon"><use href="#i-download"></use></svg>Экспортировать JSON</button>
+              <label class="btn file-btn" for="importFile"><svg class="icon"><use href="#i-upload"></use></svg>Импортировать JSON<input class="sr-only" type="file" id="importFile" accept=".json,application/json"></label>
+            </div>
+            <p class="msg" id="importMsg" role="status"></p>
+            <div class="storage-info" id="storageInfo">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+              <span>Данные не покидают это устройство.</span>
+            </div>
+            <p class="field-hint">Импорт заменяет текущие данные. Перед импортом можно скачать резервную копию.</p>
+            <button type="button" class="btn danger" id="resetData"><svg class="icon"><use href="#i-trash"></use></svg>Сбросить все данные</button>
+          </section>
+
+          <section class="card settings-card settings-card--wide" aria-labelledby="settingsSubjectsTitle">
+            <div class="card-head">
+              <div>
+                <span class="card-kicker">Study Hub</span>
+                <h2 id="settingsSubjectsTitle">Предметы</h2>
+                <p>Свои предметы и цвета для заданий, заметок, карточек и экзаменов.</p>
+              </div>
+              <span class="count-pill" id="subjectCount">0</span>
+            </div>
+            <div class="manager-list" id="subjectManager"></div>
+            <form class="inline-add" id="subjectAddForm" novalidate>
+              <div class="field grow">
+                <label for="subjectNewName">Новый предмет</label>
+                <input type="text" id="subjectNewName" maxlength="60" autocomplete="off" placeholder="Например, География">
+              </div>
+              <div class="field field--color">
+                <label for="subjectNewColor">Цвет</label>
+                <input type="color" id="subjectNewColor" value="#7c8cff">
+              </div>
+              <button type="submit" class="btn"><svg class="icon"><use href="#i-plus"></use></svg>Добавить</button>
+            </form>
+            <p class="msg" id="subjectMsg" role="status"></p>
+          </section>
+
+          <section class="card settings-card settings-card--wide" aria-labelledby="settingsCategoriesTitle">
+            <div class="card-head">
+              <div>
+                <span class="card-kicker">Study Hub</span>
+                <h2 id="settingsCategoriesTitle">Категории заметок</h2>
+                <p>Например: конспект, правила, словарь или план. Категории помогают быстрее находить нужное.</p>
+              </div>
+              <span class="count-pill" id="categoryCount">0</span>
+            </div>
+            <div class="manager-list" id="categoryManager"></div>
+            <form class="inline-add inline-add--category" id="categoryAddForm" novalidate>
+              <div class="field grow">
+                <label for="categoryNewName">Новая категория</label>
+                <input type="text" id="categoryNewName" maxlength="60" autocomplete="off" placeholder="Например, Формулы">
+              </div>
+              <button type="submit" class="btn"><svg class="icon"><use href="#i-plus"></use></svg>Добавить</button>
+            </form>
+            <p class="msg" id="categoryMsg" role="status"></p>
+          </section>
+
+          <section class="card settings-card settings-card--wide" aria-labelledby="settingsShortcutsTitle">
+            <div class="card-head">
+              <div>
+                <span class="card-kicker">Продуктивность</span>
+                <h2 id="settingsShortcutsTitle">Горячие клавиши</h2>
+                <p>Небольшие ускорители, которые работают на любой странице приложения.</p>
+              </div>
+            </div>
+            <div class="shortcut-grid">
+              <div class="shortcut-row"><span>Глобальный поиск</span><span class="keys"><kbd>Ctrl</kbd><kbd>⌘</kbd><kbd>K</kbd> или <kbd>/</kbd></span></div>
+              <div class="shortcut-row"><span>Сохранить заметку</span><span class="keys"><kbd>Ctrl</kbd><kbd>⌘</kbd><kbd>S</kbd></span></div>
+              <div class="shortcut-row"><span>Перевернуть карточку</span><span class="keys"><kbd>Пробел</kbd></span></div>
+              <div class="shortcut-row"><span>Оценить карточку</span><span class="keys"><kbd>1</kbd>–<kbd>4</kbd></span></div>
+              <div class="shortcut-row"><span>Закрыть окно или поиск</span><span class="keys"><kbd>Esc</kbd></span></div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+
+<!-- ================= Command Palette ================= -->
+<div class="command-layer" id="commandLayer" hidden>
+  <div class="command-backdrop" data-command-close></div>
+  <section class="command-panel" role="dialog" aria-modal="true" aria-label="Глобальный поиск">
+    <div class="command-search-row">
+      <svg class="icon"><use href="#i-search"></use></svg>
+      <label class="sr-only" for="commandInput">Поиск по всему приложению</label>
+      <input type="text" id="commandInput" placeholder="Задания, заметки, карточки, экзамены, инструменты…" autocomplete="off" spellcheck="false" aria-controls="commandResults" aria-activedescendant="">
+      <button type="button" class="icon-btn" data-command-close aria-label="Закрыть поиск"><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="command-results" id="commandResults" role="listbox" aria-label="Результаты поиска"></div>
+    <footer class="command-footer">
+      <span><kbd>↑</kbd><kbd>↓</kbd> выбрать</span>
+      <span><kbd>Enter</kbd> открыть</span>
+      <span><kbd>Esc</kbd> закрыть</span>
+    </footer>
+  </section>
+</div>
+
+<div id="toasts" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+<script src="assets/vendor/qrcode.min.js"></script>
 <script src="assets/js/storage.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
 <script src="assets/js/navigation.js"></script>
 <script src="assets/js/pomodoro.js"></script>
 <script src="assets/js/qr-generator.js"></script>
 <script src="assets/js/file-converter.js"></script>
 <script src="assets/js/calculator.js"></script>
+<script src="assets/js/tasks.js"></script>
+<script src="assets/js/notes.js"></script>
+<script src="assets/js/flashcards.js"></script>
+<script src="assets/js/exams.js"></script>
+<script src="assets/js/backup.js"></script>
+<script src="assets/js/settings.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script src="assets/js/search.js"></script>
+<script src="assets/js/dashboard.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

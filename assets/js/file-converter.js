@@ -2,6 +2,8 @@
 (function (S) {
   const { $ } = S;
   const TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+  const EXTENSION_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+  const MAX_FILE_SIZE = 50 * 1024 * 1024;
   let src = null, srcUrl = null, outUrl = null;
 
   const fmtSize = b => b < 1024 ? b + ' Б' : b < 1048576 ? (b / 1024).toFixed(1) + ' КБ' : (b / 1048576).toFixed(2) + ' МБ';
@@ -13,11 +15,14 @@
 
   function load(file) {
     if (!file) return;
-    if (!TYPES[file.type]) { msg('Формат не поддерживается. Выберите PNG, JPG или WEBP.'); return; }
+    const extension = (file.name.split('.').pop() || '').toLowerCase();
+    const type = TYPES[file.type] ? file.type : (!file.type ? EXTENSION_TYPES[extension] : null);
+    if (!type) { msg('Формат не поддерживается. Выберите PNG, JPG или WEBP.'); return; }
+    if (file.size > MAX_FILE_SIZE) { msg('Файл слишком большой для обработки в браузере: максимум 50 МБ.'); return; }
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
       if (srcUrl) URL.revokeObjectURL(srcUrl);
-      srcUrl = url; src = { file, img }; clearResult(); msg('');
+      srcUrl = url; src = { file, img, type }; clearResult(); msg('');
       $('#fcPreview').src = url; $('#fcWork').hidden = false;
       $('#fcInfo').textContent = file.name + ' · ' + img.naturalWidth + '×' + img.naturalHeight + ' · ' + fmtSize(file.size);
     };
